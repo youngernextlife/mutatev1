@@ -1,7 +1,11 @@
 name: ping
-on: [push, workflow_dispatch]
+on: [workflow_dispatch, push]
 jobs:
-  ping:
-    runs-on: ubuntu-latest
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-14, macos-15, macos-13]
+    runs-on: ${{ matrix.os }}
     steps:
-      - run: echo "actions work"
+      - run: sw_vers && uname -m
