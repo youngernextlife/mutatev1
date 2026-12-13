@@ -32,12 +32,12 @@ else()
   set(MUTATE_FORMATS VST3 Standalone)
 endif()
 juce_add_plugin(Mutate
-  COMPANY_NAME "Mutate"
-  PLUGIN_MANUFACTURER_CODE Mutt
+  COMPANY_NAME "youngernextlife"
+  PLUGIN_MANUFACTURER_CODE Ynlf
   PLUGIN_CODE Mut1
   PRODUCT_NAME "Mutate"
   PLUGIN_NAME "Mutate"
-  BUNDLE_ID com.mutate.oneshotsuite
+  BUNDLE_ID com.youngernextlife.mutate
   AU_EXPORT_PREFIX MutateAU
   VST3_CATEGORIES Instrument Synth
   DESCRIPTION "Mutate One-Shot Suite"

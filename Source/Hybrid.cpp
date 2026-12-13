@@ -222,19 +222,16 @@ bool HybridVoice::render (float* l, float* r, int n)
             const float s0 = a < srcN ? src[(size_t) a] : 0.f, s1 = a + 1 < srcN ? src[(size_t) a + 1] : 0.f;
             s += (float) cw * (s0 + (s1 - s0) * f);
         }
-        if (final_)
-        {
-            s *= safety.gain;
-            if (safety.tamed > 0) s = tame[0].tick (s);
-            s = softKnee (s);
-        }
         const double tail = S.dur + 0.01 - pos;
         if (tail < 0.005) s *= (float) std::max (0.0, tail / 0.005);
         float rel = 1.f;
         if (relOn) { relGain -= relStep; if (relGain <= 0) { running = false; return false; } rel = (float) relGain; }
         s *= rel;
+        if (final_ && safety.tamed > 0) s = tame[0].tick (s);
         const float ap = ap2.tick (ap1.tick (s));
-        l[i] += s; r[i] += s + 0.5f * (ap - s);
+        float sl = s, sr2 = s + 0.5f * (ap - s);
+        if (final_) { sl = softKnee (sl * safety.gain); sr2 = softKnee (sr2 * safety.gain); }   // limit AFTER stereo widening
+        l[i] += sl; r[i] += sr2;
         pos += dt; bodyPhase += cycStep * jm; noisePos += nStep;
         if (noisePos >= nl && nl > 0) noisePos -= nl;
     }

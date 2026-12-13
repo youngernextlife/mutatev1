@@ -36,8 +36,7 @@ MutateProcessor::MutateProcessor()
 {
     for (auto* id : { "mode", "depth", "intensity" }) apvts.addParameterListener (id, this);
     rngSeed = (uint32_t) juce::Time::currentTimeMillis();
-    rescanLibrary();
-    startTimer (250);
+    startTimer (250);          // nothing touches the disk in the constructor: the library is scanned from the first timer tick
 }
 MutateProcessor::~MutateProcessor()
 {
@@ -235,6 +234,7 @@ void MutateProcessor::useLastRecordingAsSeed() { if (lastRec.existsAsFile()) loa
 
 void MutateProcessor::timerCallback()
 {
+    if (! scanned) { scanned = true; rescanLibrary(); sendChangeMessage(); }
     if (++inboxTick >= 8) { inboxTick = 0; pollInbox(); }
     graveyard.erase (std::remove_if (graveyard.begin(), graveyard.end(), [] (auto& p) { return p.use_count() == 1; }), graveyard.end());
     if (dirty.exchange (false)) requestBake (false);
@@ -484,6 +484,11 @@ void MutateProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     renderTo (total);
     const float g = juce::Decibels::decibelsToGain ((float) *apvts.getRawParameterValue ("gain"));
     buffer.applyGain (g);
+    for (int c = 0; c < buffer.getNumChannels(); ++c)      // master soft limiter: stacked voices never clip the host
+    {
+        float* d = buffer.getWritePointer (c);
+        for (int i = 0; i < total; ++i) d[i] = mutate::softKnee (std::isfinite (d[i]) ? d[i] : 0.f);
+    }
 }
 
 // ------------------------------------------------------------------------------------------------------- state

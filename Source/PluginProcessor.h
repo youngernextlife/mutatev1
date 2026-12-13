@@ -121,6 +121,7 @@ private:
     juce::File lastRec;
     std::atomic<int> received { 0 };
     int inboxTick = 0;
+    bool scanned = false;
     void pollInbox();
 
     // ---- audio thread

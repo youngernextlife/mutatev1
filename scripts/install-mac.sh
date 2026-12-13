@@ -12,7 +12,7 @@ xattr -dr com.apple.quarantine "$AU" 2>/dev/null || true
 codesign --force --deep -s - "$AU"
 killall -9 AudioComponentRegistrar 2>/dev/null || true
 echo "---- validating with auval ----"
-auval -v aumu Mut1 Mutt | tail -5
+auval -v aumu Mut1 Ynlf | tail -5
 echo
 echo "Done. Open Logic > new Software Instrument track > instrument slot > AU Instruments > Mutate > Stereo."
 echo "If it isn't listed: Logic > Settings > Plug-in Manager > select Mutate > Reset & Rescan Selection."

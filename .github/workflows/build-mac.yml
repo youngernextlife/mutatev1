@@ -14,7 +14,7 @@ jobs:
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           [ -d ~/Library/Audio/Plug-Ins/Components/Mutate.component ] || cp -R build/Mutate_artefacts/Release/AU/Mutate.component ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          auval -v aumu Mut1 Mutt
+          auval -v aumu Mut1 Ynlf
       - name: Package installer
         run: |
           mkdir -p root/Library/Audio/Plug-Ins/Components root/Library/Audio/Plug-Ins/VST3

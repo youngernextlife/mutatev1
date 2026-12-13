@@ -29,7 +29,7 @@ cmake --build build --config Release --parallel
 `COPY_PLUGIN_AFTER_BUILD` installs the AU to `~/Library/Audio/Plug-Ins/Components/Mutate.component` (and the VST3 to `~/Library/Audio/Plug-Ins/VST3`). Then:
 
 ```sh
-auval -v aumu Mut1 Mutt          # validate the AU (should end with AU VALIDATION SUCCEEDED)
+auval -v aumu Mut1 Ynlf          # validate the AU (should end with AU VALIDATION SUCCEEDED)
 killall -9 AudioComponentRegistrar   # force a rescan if Logic doesn't see it
 ```
 In Logic: open the Plug-in Manager (Mixer > Plug-in manager), *Reset & Rescan Selection* if needed, then create a **Software Instrument** track, click the instrument slot > AU Instruments > Mutate > Stereo.
@@ -48,3 +48,11 @@ xvfb-run build/mutate_processor_test_artefacts/Release/mutate_processor_test   #
 The plugin watches `~/Music/Mutate/Inbox`. Any audio file the phone app puts there (WAV/AIFF/FLAC/M4A/CAF/MP3) is picked up once it stops growing, trimmed of leading silence, tuned to C, saved to the Library as `Mutate_Phone_<name>.wav` (so it immediately becomes a **Mode 2 layer source** and a **Random Trigger** pick), and the original is moved to `Inbox/processed`.
 * **Use last phone recording** button, or enable **Auto-seed**, makes the newest recording the **Mode 1 seed**.
 * Transport is just a folder: point the phone app's export at iCloud Drive and symlink/sync `~/Music/Mutate/Inbox` to that folder (or AirDrop/Finder-share into it). A later network/Bonjour transfer can write into the same folder with no plugin change.
+
+### Upgrading from an earlier build
+The AU identity changed (manufacturer `Ynlf`, shown in Logic under the **youngernextlife** folder). Remove the old one first, then rescan:
+```sh
+sudo rm -rf /Library/Audio/Plug-Ins/Components/Mutate.component /Library/Audio/Plug-Ins/VST3/Mutate.vst3
+rm -rf ~/Library/Audio/Plug-Ins/Components/Mutate.component
+killall -9 AudioComponentRegistrar
+```
