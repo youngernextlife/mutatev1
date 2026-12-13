@@ -1,0 +1,26 @@
+name: Build Mutate (macOS AU + VST3)
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -G Xcode -DCMAKE_BUILD_TYPE=Release
+      - name: Build (AU + VST3 + Standalone, universal, ad-hoc signed)
+        run: cmake --build build --config Release --parallel
+      - name: Install AU and validate
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          [ -d ~/Library/Audio/Plug-Ins/Components/Mutate.component ] || cp -R build/Mutate_artefacts/Release/AU/Mutate.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Mut1 Mutt
+      - name: Package installer
+        run: |
+          mkdir -p root/Library/Audio/Plug-Ins/Components root/Library/Audio/Plug-Ins/VST3
+          cp -R build/Mutate_artefacts/Release/AU/Mutate.component root/Library/Audio/Plug-Ins/Components/
+          cp -R build/Mutate_artefacts/Release/VST3/Mutate.vst3 root/Library/Audio/Plug-Ins/VST3/
+          pkgbuild --root root --identifier com.mutate.oneshotsuite.pkg --version 1.0.0 --install-location / Mutate-Installer.pkg
+          ditto -c -k --keepParent build/Mutate_artefacts/Release/Standalone/Mutate.app Mutate-Standalone.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: Mutate-mac, path: "Mutate-Installer.pkg\nMutate-Standalone.zip" }
