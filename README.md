@@ -56,3 +56,6 @@ sudo rm -rf /Library/Audio/Plug-Ins/Components/Mutate.component /Library/Audio/P
 rm -rf ~/Library/Audio/Plug-Ins/Components/Mutate.component
 killall -9 AudioComponentRegistrar
 ```
+
+## Updating (no manual downloads)
+Every push to `main` builds on a Mac runner and publishes the **latest** release. On your Mac, double-click **Update Mutate.command** (one-time: `brew install gh && gh auth login`). It installs the new AU/VST3 for your user and rescans; restart Logic to load it.

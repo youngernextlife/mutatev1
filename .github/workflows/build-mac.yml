@@ -1,5 +1,7 @@
 name: Build Mutate (macOS AU + VST3)
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   mac:
     runs-on: macos-15
@@ -22,5 +24,14 @@ jobs:
           cp -R build/Mutate_artefacts/Release/VST3/Mutate.vst3 root/Library/Audio/Plug-Ins/VST3/
           pkgbuild --root root --identifier com.mutate.oneshotsuite.pkg --version 1.0.0 --install-location / Mutate-Installer.pkg
           ditto -c -k --keepParent build/Mutate_artefacts/Release/Standalone/Mutate.app Mutate-Standalone.zip
+          mkdir -p plug && cp -R build/Mutate_artefacts/Release/AU/Mutate.component build/Mutate_artefacts/Release/VST3/Mutate.vst3 plug/
+          ditto -c -k plug Mutate-Plugins.zip
+      - name: Publish as the 'latest' release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest Mutate-Plugins.zip Mutate-Installer.pkg Mutate-Standalone.zip --title "Latest build" --notes "Build ${GITHUB_SHA}" --target "${GITHUB_SHA}"
       - uses: actions/upload-artifact@v4
         with: { name: Mutate-mac, path: "Mutate-Installer.pkg\nMutate-Standalone.zip" }
